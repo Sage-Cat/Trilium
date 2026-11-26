@@ -1156,7 +1156,7 @@ describe("window service", () => {
             Object.defineProperty(process, "platform", { value: realPlatform, configurable: true });
         });
 
-        it("installs a menu without the minimize accelerator, except on macOS", async () => {
+        it("reserves Ctrl+W and Ctrl+M for app shortcuts, except on macOS", async () => {
             const { buildFromTemplate, setApplicationMenu } = electronSurface.Menu;
 
             for (const platform of ["linux", "win32"] as const) {
@@ -1172,6 +1172,7 @@ describe("window service", () => {
                     expect.arrayContaining(["fileMenu", "editMenu", "viewMenu", "close"])
                 );
                 expect(roles).not.toContain("minimize");
+                expect(items.find((item) => item.role === "close")?.accelerator).toBe("CommandOrControl+Shift+W");
                 // Without its own submenu, a `windowMenu` gets Electron's defaults and `minimize`.
                 const defaultWindowMenus = items.filter((item) =>
                     item.role === "windowMenu" && !Array.isArray(item.submenu));
