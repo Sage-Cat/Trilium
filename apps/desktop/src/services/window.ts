@@ -721,8 +721,8 @@ export function setupWindowing() {
 }
 
 /**
- * Installs an application menu without the `minimize` role. `setMenuBarVisibility(false)` keeps
- * the menu accelerators active, and `minimize` binds Ctrl+M, the text editor's math shortcut.
+ * A hidden menu bar still handles accelerators. Keep Ctrl+W available to close the active tab
+ * and Ctrl+M available for math in the text editor.
  */
 function setupApplicationMenu() {
     // Cmd+M is standard on macOS. The app can be ready before `initializeCore()` makes
@@ -735,7 +735,7 @@ function setupApplicationMenu() {
         { role: "fileMenu" },
         { role: "editMenu" },
         { role: "viewMenu" },
-        { role: "windowMenu", submenu: [{ role: "close" }] }
+        { role: "windowMenu", submenu: [{ role: "close", accelerator: "CommandOrControl+Shift+W" }] }
     ]));
 }
 
