@@ -1,0 +1,49 @@
+#!/usr/bin/env bash
+# Packages the desktop app of this checkout and installs it as ~/.local/opt/trilium, where the menu
+# entry and ~/.local/bin/trilium point, keeping the previous install as trilium.previous. Links
+# trilium-repo into ~/.local/bin. --no-build installs the last package without building again.
+set -euo pipefail
+
+sage=$(cd -- "$(dirname -- "$(readlink -f -- "${BASH_SOURCE[0]}")")" && pwd -P)
+source_dir=$(dirname -- "$sage")
+opt=${TRILIUM_OPT:-"$HOME/.local/opt/trilium"}
+bin_dir="$HOME/.local/bin"
+node=${TRILIUM_NODE:-/snap/bin/node}
+# Electron's sandbox helper works only when root owns it with the setuid bit; Chrome's one does.
+system_sandbox=/opt/google/chrome/chrome-sandbox
+built="$source_dir/apps/desktop/dist/out/Trilium Notes-linux-x64"
+
+case "${1:-}" in
+    "") build=true ;;
+    --no-build) build=false ;;
+    *) printf 'Usage: %s [--no-build]\n' "$0" >&2; exit 2 ;;
+esac
+
+# A process started through a link shows the link in its command line, so match the executable.
+if [[ -d $opt ]] && find /proc -maxdepth 2 -name exe -lname "$(readlink -f -- "$opt")/*" 2>/dev/null | grep -q .; then
+    printf 'Trilium from %s is running. Close all its windows first.\n' "$opt" >&2
+    exit 1
+fi
+
+if [[ $build == true ]]; then
+    version=$("$node" -p 'require(process.argv[1]).packageManager.split("@")[1]' "$source_dir/package.json")
+    pnpm=${PNPM:-$(command -v pnpm || printf '%s' "$HOME/.cache/node/corepack/v1/pnpm/$version/pnpm")}
+    (cd "$source_dir" && PATH="$(dirname -- "$node"):$PATH" "$pnpm" --filter desktop electron-forge:package)
+fi
+[[ -x $built/trilium ]] || { printf 'No packaged app at %s\n' "$built" >&2; exit 1; }
+
+rm -rf -- "$opt.new"
+cp -a -- "$built" "$opt.new"
+if [[ -u $system_sandbox && $(stat -c %u -- "$system_sandbox") == 0 ]]; then
+    ln -sfn -- "$system_sandbox" "$opt.new/chrome-sandbox"
+else
+    printf 'Warning: %s is missing; Trilium starts only with a root-owned setuid chrome-sandbox.\n' "$system_sandbox" >&2
+fi
+if [[ -e $opt ]]; then
+    rm -rf -- "$opt.previous"
+    mv -T -- "$opt" "$opt.previous"
+fi
+mv -T -- "$opt.new" "$opt"
+mkdir -p -- "$bin_dir"
+ln -sfn -- "$sage/trilium-repo" "$bin_dir/trilium-repo"
+printf 'Installed %s from %s (%s).\n' "$opt" "$source_dir" "$(git -C "$source_dir" describe --tags --always --dirty)"

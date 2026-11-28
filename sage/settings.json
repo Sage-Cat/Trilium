@@ -1,0 +1,13 @@
+{
+    "theme": {
+        "noteId": "sageDarkTheme",
+        "title": "Sage Dark theme",
+        "file": "sage-dark.css",
+        "labels": { "appTheme": "sage-dark", "appThemeBase": "next-dark" }
+    },
+    "options": {
+        "theme": "sage-dark",
+        "keyboardShortcutsToggleLeftPane": "[\"Ctrl+B\"]",
+        "keyboardShortcutsToggleRightPane": "[\"Ctrl+Shift+B\"]"
+    }
+}

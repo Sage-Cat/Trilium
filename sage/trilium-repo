@@ -1,0 +1,111 @@
+#!/usr/bin/env bash
+# Opens the Trilium desktop app on the notes of a repository. <repo>/.trilium holds the database
+# (data/), the Electron profile (electron/) and the port of that repository, and Git ignores it
+# through .git/info/exclude. Every launch first applies the Sage settings to the database.
+set -euo pipefail
+umask 077
+
+sage=$(cd -- "$(dirname -- "$(readlink -f -- "${BASH_SOURCE[0]}")")" && pwd -P)
+source_dir=$(dirname -- "$sage")
+app=${TRILIUM_BIN:-"$HOME/.local/opt/trilium/trilium"}
+node=${TRILIUM_NODE:-/snap/bin/node}
+registry=${XDG_STATE_HOME:-"$HOME/.local/state"}/trilium-repo
+first_port=37861
+
+usage() {
+    printf 'Usage: %s [directory]\nOpens the Trilium notes of the nearest directory with .trilium/data, else of the Git repository\nthat holds the directory (default: the current one).\n' "${0##*/}" >&2
+    exit 2
+}
+[[ $# -le 1 ]] || usage
+[[ ${1:-} != -* ]] || usage
+target=${1:-$PWD}
+# The nearest directory up to the repository root that already has notes in .trilium/data wins,
+# so notes kept in a subdirectory open from anywhere below it.
+nearest=$(cd -- "$target" 2>/dev/null && pwd -P) || nearest=
+top=$(git -C "$target" rev-parse --show-toplevel 2>/dev/null) || top=/
+while [[ -n $nearest && ! -d $nearest/.trilium/data && $nearest != "$top" && $nearest != / ]]; do
+    nearest=$(dirname -- "$nearest")
+done
+if [[ -n $nearest && -d $nearest/.trilium/data ]]; then
+    repo=$nearest
+elif ! repo=$(git -C "$target" rev-parse --show-toplevel 2>/dev/null); then
+    if [[ $# -eq 1 && -d $target ]]; then
+        repo=$(cd -- "$target" && pwd -P)
+    else
+        printf '%s is not in a Git repository; name the directory for the notes explicitly.\n' "$target" >&2
+        exit 2
+    fi
+fi
+if [[ ! -x $app ]]; then
+    printf 'Trilium executable unavailable at %s. Run %s/install or set TRILIUM_BIN.\n' "$app" "$sage" >&2
+    exit 1
+fi
+
+# Whether something answers on the port. The desktop app answers outside requests with 403.
+serves() {
+    [[ $(curl -s -o /dev/null -w '%{http_code}' --max-time 3 "http://127.0.0.1:$1/api/health-check") != 000 ]]
+}
+
+state="$repo/.trilium"
+data="$state/data"
+electron="$state/electron"
+
+# The database and the profile are working state, never commits.
+if git -C "$repo" rev-parse --git-dir > /dev/null 2>&1 && ! git -C "$repo" check-ignore -q .trilium/; then
+    exclude=$(git -C "$repo" rev-parse --path-format=absolute --git-path info/exclude)
+    mkdir -p -- "$(dirname -- "$exclude")"
+    printf '/%s.trilium/\n' "$(git -C "$repo" rev-parse --show-prefix)" >> "$exclude"
+fi
+mkdir -p -- "$data" "$electron" "$registry"
+
+# Each repository keeps its own port, so several of them can be open at once.
+if [[ -s $state/port ]]; then
+    port=$(< "$state/port")
+else
+    port=$(
+        exec 9>"$registry/ports.lock"
+        flock -w 30 9
+        port=$first_port
+        while grep -q "^$port	" "$registry/ports" 2>/dev/null \
+            || serves "$port"; do
+            port=$((port + 1))
+        done
+        printf '%s\t%s\n' "$port" "$repo" >> "$registry/ports"
+        printf '%s\n' "$port"
+    )
+    printf '%s\n' "$port" > "$state/port"
+fi
+[[ $port =~ ^[0-9]+$ ]] || { printf 'Invalid port in %s/port\n' "$state" >&2; exit 1; }
+
+# A shell inherited from another Trilium instance may point to its private files.
+unset TRILIUM_DOCUMENT_PATH TRILIUM_CONFIG_INI_PATH TRILIUM_BACKUP_DIR TRILIUM_LOG_DIR \
+    TRILIUM_TMP_DIR TRILIUM_ANONYMIZED_DB_DIR TRILIUM_OCR_CACHE_DIR TRILIUM_RESOURCES_DIR
+export TRILIUM_DATA_DIR="$data" TRILIUM_ELECTRON_DATA_DIR="$electron" TRILIUM_PORT="$port"
+# TRILIUM_ELECTRON_FLAGS replaces the Electron flags, for example on an X11 session.
+read -r -a flags <<< "${TRILIUM_ELECTRON_FLAGS:---ozone-platform=wayland}"
+launch() {
+    setsid -f "$app" "${flags[@]}" >> "$state/desktop.log" 2>&1 < /dev/null
+}
+
+# The app holds this lock for as long as it runs. When it is taken, Trilium already has the
+# database open: the new process only hands the window over to it, and nothing is written.
+exec 9>"$state/launch.lock"
+if ! flock -n 9; then
+    launch
+    exit 0
+fi
+if serves "$port"; then
+    printf 'Another Trilium instance already serves port %s, maybe on the same database. Close it first.\n' "$port" >&2
+    exit 1
+fi
+
+if [[ ! -x $node || ! -f $source_dir/node_modules/tsx/dist/loader.mjs ]]; then
+    printf 'Applying the settings needs Node.js 22+ (TRILIUM_NODE) and the dependencies of %s (pnpm install).\n' "$source_dir" >&2
+    exit 1
+fi
+if ! "$node" --import "$source_dir/node_modules/tsx/dist/loader.mjs" "$sage/apply-settings.mjs" \
+    > "$state/settings.log" 2>&1; then
+    printf 'Applying the Sage settings failed and Trilium stays closed. See %s/settings.log\n' "$state" >&2
+    exit 1
+fi
+launch

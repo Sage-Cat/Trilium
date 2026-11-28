@@ -1,0 +1,145 @@
+/* Sage Dark: the Next dark theme on near-black greens with sage accents.
+ * Trilium links this sheet before its base theme, so the doubled selector outranks the base. */
+:root:root {
+    --main-background-color: #121915;
+    --main-text-color: #cfd9cf;
+    --main-border-color: #263229;
+    --subtle-border-color: #1b241e;
+    --dropdown-border-color: #2b382f;
+    --accented-background-color: #2f3e33;
+    --tool-dialog-background-color: #161f19;
+    --muted-text-color: #8fa293;
+    --contextual-help-icon-color: #a3c293;
+
+    --cmd-button-background-color: #9cb58a2e;
+    --cmd-button-hover-background-color: #9cb58a4a;
+    --low-profile-button-active-background-color: #9cb58a2e;
+    --button-group-background-color: #00000066;
+    --button-group-active-button-background-color: #3b4d3f;
+
+    --input-background-color: #9cb58a0f;
+    --input-hover-background: #9cb58a1a;
+    --input-focus-background: #9cb58a1a;
+    --input-focus-outline-color: #9cb58a99;
+    --input-selection-background: #5f7a57;
+    --radio-checkbox-background: #9cb58a30;
+    --radio-checkbox-hover-background: #9cb58a55;
+    --select-focus-background: #1d2820;
+
+    --link-color: #a3c293;
+    --link-hover-background: #a3c29324;
+    --link-selection-outline-color: #a3c29385;
+
+    --hover-item-text-color: #e6efe3;
+    --hover-item-background-color: #9cb58a14;
+    --active-item-background-color: #3b4d3f;
+
+    --menu-text-color: #d8e3d5;
+    --menu-background-color: #141c17f5;
+    --menu-background-color-no-backdrop: #131a16;
+    --menu-item-icon-color: #8fa293;
+    --menu-item-delimiter-color: #9cb58a1f;
+    --menu-section-background-color: #9cb58a08;
+
+    --glass-background: #141c1799;
+    --grouped-background-color: #0a0f0c;
+    --grouped-card-background-color: #18211b;
+
+    --modal-border-color: #9cb58a24;
+    --modal-background-color: #161f19;
+    --modal-title-color: #8fa293;
+    --modal-footer-background: #9cb58a08;
+
+    --toast-background: #2b382fd9;
+    --quick-search-background: #9cb58a0f;
+    --quick-search-hover-background: #9cb58a1a;
+    --quick-search-focus-background: #9cb58a1a;
+    --quick-search-result-highlight-color: #b5d99f;
+
+    --left-pane-background-color: #0f1511;
+    --left-pane-text-color: #a9b8ac;
+    --left-pane-icon-color: #b6c6b9;
+    --left-pane-item-hover-background: #9cb58a12;
+    --left-pane-item-selected-background: #9cb58a26;
+    --left-pane-item-selected-color: #dbe9d3;
+    --left-pane-peek-background: #0f1511dc;
+
+    --launcher-pane-vert-background-color: #0b100d;
+    --launcher-pane-vert-text-color: #8fa293;
+    --launcher-pane-vert-button-hover-color: #dbe9d3;
+    --launcher-pane-vert-button-hover-background: #9cb58a1f;
+    --launcher-pane-horiz-border-color: #070a08;
+    --launcher-pane-horiz-background-color: #101612;
+    --launcher-pane-horiz-text-color: #a9b8ac;
+    --launcher-pane-horiz-button-hover-background: #9cb58a1f;
+
+    --protected-session-active-icon-color: #a8d99a;
+    --classic-toolbar-vert-layout-background-color: #9cb58a0a;
+
+    --right-pane-heading-color: #8fa293;
+    --right-pane-peek-background: #141c17dc;
+    --right-pane-item-hover-background: #9cb58a21;
+
+    --gutter-hover-color: #3b4d3f;
+
+    --active-tab-background-color: #9cb58a1f;
+    --active-tab-icon-color: #b5c9a3;
+    --active-tab-text-color: #dbe9d3;
+    --inactive-tab-hover-background-color: #9cb58a12;
+    --inactive-tab-text-color: #74867a;
+
+    --alert-bar-background: #3b4d3f59;
+    --badge-background-color: #9cb58a1a;
+
+    --note-icon-background-color: #223027;
+    --note-icon-color: #c3d6bf;
+    --note-icon-hover-background-color: #2b3b30;
+
+    --promoted-attribute-card-background-color: #9cb58a1a;
+    --floating-button-background-color: #223027e0;
+
+    --bottom-panel-background-color: #080b0980;
+    --bottom-panel-title-bar-background-color: #1f2a2280;
+    --status-bar-border-color: #9cb58a17;
+
+    --scrollbar-thumb-color: #9cb58a40;
+    --scrollbar-thumb-hover-color: #9cb58a70;
+    --selection-background-color: #7d9e6e59;
+
+    --card-background-color: #9cb58a0d;
+    --card-background-hover-color: #9cb58a17;
+
+    --inline-code-background-color: rgba(156, 181, 138, 0.09);
+    --inline-code-border-color: rgba(156, 181, 138, 0.16);
+    --inline-code-hover-background-color: rgba(156, 181, 138, 0.16);
+
+    --calendar-day-highlight-background: #9cb58a40;
+    --calendar-day-selected-background: #9cb58a;
+    --calendar-day-selected-color: #0f1511;
+
+    --tooltip-background-color: rgba(24, 33, 27, 0.95);
+    --note-tooltip-background-color: #18211bf0;
+
+    --ck-editor-toolbar-button-on-background: #9cb58a38;
+}
+
+/* Canvas notes keep Excalidraw's dark mode, softened: Trilium inverts the canvas fully,
+ * so white turns black. A weaker inversion gives a dark grey page and light grey strokes. */
+.excalidraw.excalidraw.theme--dark,
+.excalidraw.excalidraw.theme--dark canvas {
+    --theme-filter: invert(85%) hue-rotate(180deg) !important;
+}
+
+/* The picture Trilium shows while Excalidraw loads, and its search marks, match the canvas. */
+.canvas-drawing-view.canvas-drawing-view.theme-dark::before,
+.canvas-drawing-find.canvas-drawing-find.theme-dark {
+    filter: invert(85%) hue-rotate(180deg);
+}
+
+/* The patched canvas toolbar has four groups: selection to eraser, the line and shapes, arrow to text,
+ * and the hand. Trilium shows Excalidraw's toolbar dividers as plain gaps, so the groups get the same gap. */
+.excalidraw .App-toolbar .ToolIcon:has(> input[data-testid="toolbar-line"]),
+.excalidraw .App-toolbar .ToolIcon:has(> input[data-testid="toolbar-arrow"]),
+.excalidraw .App-toolbar .ToolIcon:has(> input[data-testid="toolbar-hand"]) {
+    margin-inline-start: 9px;
+}
