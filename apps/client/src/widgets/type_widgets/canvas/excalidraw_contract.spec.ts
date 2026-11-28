@@ -304,6 +304,26 @@ describe("Excalidraw contract of the canvas drawing", () => {
         }
     });
 
+    it("orders the tools, pans with the right button and opens no canvas menu, as the Sage patch does", () => {
+        for (const dir of [ productionDir, developmentDir ]) {
+            const source = readBundle(dir, [ ".js" ]).replace(/\s+/g, "");
+            const shapes = source.split("value:\"selection\",key:")[1]?.split("}]")[0] ?? "";
+            expect([ "selection", ...[ ...shapes.matchAll(/value:"(\w+)"/g) ].map((m) => m[1]) ])
+                .toEqual([ "selection", "freedraw", "eraser", "line", "rectangle", "diamond",
+                    "ellipse", "arrow", "image", "text", "hand" ]);
+            expect(shapes).toMatch(/value:"hand",key:[\w$]+\.H,numericKey:null,/);
+            // A tool without a digit shows only its letter, and the hand has no button of its own.
+            expect(source).toMatch(
+                /=(\w+)&&(\w+)\?`\$\{\1\}\$\{[\w$]+\("helpDialog\.or"\)\}\$\{\2\}`:\1\|\|`\$\{\2\}`/);
+            expect(source).not.toMatch(/title:[\w$]+\("toolBar\.hand"\)/);
+            expect(source).toMatch(/thinning:0?\.6,smoothing:0?\.5,streamline:0?\.25,/);
+            expect(source).toMatch(
+                /(\w+)\.button===[\w$]+\.WHEEL\|\|\1\.button===[\w$]+\.SECONDARY\|\|/);
+            expect(source).toMatch(new RegExp("\"handleCanvasContextMenu\",\\(?(\\w+)\\)?=>\\{"
+                + "(\\1\\.preventDefault\\(\\);return;|if\\(\\1\\.preventDefault\\(\\),!0\\)return;)"));
+        }
+    });
+
     it("draws the scene and the new element in the layout effects of the Trilium patch", () => {
         // What `StaticCanvas` and `NewElementCanvas` render right after the effect that draws them.
         const markers = [
