@@ -130,6 +130,25 @@ file as word-level snippets, which is the readable form of the prod bundle.
 - **Added in:** 815cd0bcd1.
 - **Can go when:** upstream exports it, or offers a search API.
 
+## 9. Sage: tool order, right-button pan, no canvas menu, steadier pen
+
+The personal `sage-desktop` branch only; not meant for upstream. Two of its changes sit in the
+shared chunks (`dist/dev/chunk-4FTI6OG3.js`, `dist/prod/chunk-K2UTITRG.js`), which the patch
+therefore covers too.
+
+- **Where:**
+  - chunks: `SHAPES` (prod `Mm`) lists selection, pen and eraser, then line, rectangle, diamond
+    and ellipse, then arrow, image and text, and last the hand (`handIcon`, prod `m4`) with the
+    key H and no digit. `getFreeDrawSvgPath()` streamlines with 0.25 instead of 0.5.
+  - index: `ShapesSwitcher` shows only the letter for a tool without a digit; the desktop and
+    phone toolbars lose their separate `HandButton`; `handleCanvasPanUsingWheelOrSpaceDrag` pans
+    on `POINTER_BUTTON.SECONDARY` too; `handleCanvasContextMenu` returns after `preventDefault()`.
+- **Used by:** nothing in Trilium's code. The Sage Dark theme (`sage/sage-dark.css`) gaps the
+  groups before the `toolbar-line`, `toolbar-arrow` and `toolbar-hand` buttons.
+- **Guarded by:** contract spec, "orders the tools, pans with the right button and opens no
+  canvas menu, as the Sage patch does".
+- **Can go when:** never upstream; drop it with the branch.
+
 ## What the contract spec checks besides the patch
 
 Half of `excalidraw_contract.spec.ts` pins Excalidraw internals that Trilium relies on without
