@@ -13,7 +13,8 @@
 - **Ctrl+W closes a tab.** In the desktop app, Ctrl+W closes the current tab instead of the window.
 - **Canvas.** A patched Excalidraw 0.18.1 with a custom tool order and panning with the right mouse button.
 - **Desktop setup in `sage/`.** A dark theme, a script that applies the settings, an installer, and the `trilium-repo` launcher, which opens any repository's notes with these settings.
-- **Size.** 12 files changed, about 740 lines added.
+- **No CI.** The original's CI and bot configuration is removed, and GitHub Actions is disabled.
+- **Size.** Without the CI removal, 12 files changed, about 740 lines added.
 
 ## Where to find the changes
 
